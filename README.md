@@ -14,6 +14,6 @@ Prototyp gry mobilnej (HTML5, jeden plik `index.html`). Podróżnik w czasie zbi
 - Ładowanie STOPERA: 3 s.
 
 ## Pliki
-- `index.html` – grywalny prototyp v0.4 (jedna scena)
+- `index.html` – grywalny prototyp v0.5 (jedna scena)
 - `layout/makiety.html` – makiety v0
 - `version.json` – numer bieżącej wersji (przycisk „sprawdź aktualizację”)
