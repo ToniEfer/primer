@@ -3,7 +3,7 @@
 Prototyp gry mobilnej (HTML5, jeden plik `index.html`). Podróżnik w czasie zbiera 10 części wehikułu i wraca do maszyny. Co 4 s z maszyny wychodzi klon – Ty sprzed chwili, idący Twoją trasą. Spotkanie z klonem = paradoks = restart sceny.
 
 ## Sterowanie
-- Joystick: prawy dolny róg (PC: WASD / strzałki)
+- Joystick: prawy dolny róg, podąża za kciukiem (PC: WASD / strzałki)
 - ❄ STOPER: lewy dolny róg (PC: spacja) – zostawia pułapkę czasu
 - Pauza: prawy górny róg (PC: P / Esc)
 
@@ -14,5 +14,6 @@ Prototyp gry mobilnej (HTML5, jeden plik `index.html`). Podróżnik w czasie zbi
 - Ładowanie STOPERA: 3 s.
 
 ## Pliki
-- `index.html` – grywalny prototyp v0.3 (jedna scena)
+- `index.html` – grywalny prototyp v0.4 (jedna scena)
 - `layout/makiety.html` – makiety v0
+- `version.json` – numer bieżącej wersji (przycisk „sprawdź aktualizację”)

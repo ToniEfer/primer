@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>PRIMER – prototyp v0.1</title>
+<title>PRIMER – prototyp v0.4</title>
 <style>
 html,body{margin:0;height:100%;background:#0d0f14;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font:13px/1.5 ui-monospace,Menlo,monospace;color:#e9e4d8}
 #box{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%)}
@@ -14,14 +14,14 @@ button{font:600 12px monospace;letter-spacing:.12em;text-transform:uppercase;bor
 </style></head><body>
 <div id="box"><canvas id="c"></canvas>
 <div class="ov on" id="menu"><h1>PRIM<em>E</em>R</h1>
-<p><b>Joystick:</b> prawy dolny róg.<br><b>Zamrożenie:</b> przycisk ❄ (spacja) zostawia pułapkę czasu. Pierwszy klon, który w nią wejdzie, zostaje uwięziony. Kolejne i Ty zwalniacie w niej na 1 s. Pułapka z uwięzionym klonem = paradoks..<br>Zbierz <b>10 części</b> i wróć do maszyny. Dotknięcie klona cofa do początku sceny.<br><small>PC: WASD/strzałki · spacja = pułapka · P = pauza</small></p>
-<button id="go">start</button></div>
-<div class="ov" id="pz"><h1>pauza</h1><button id="res">wznów</button><button id="stop" style="background:none;color:#e9e4d8;border:1px solid #e9e4d8">stop</button></div>
+<p><b>Joystick:</b> prawy dolny róg (podąża za kciukiem).<br><b>Zamrożenie:</b> przycisk ❄ (spacja) zostawia pułapkę czasu. Pierwszy klon, który w nią wejdzie, zostaje uwięziony. Kolejne i Ty zwalniacie w niej na 1 s. Pułapka z uwięzionym klonem = paradoks..<br>Zbierz <b>10 części</b> i wróć do maszyny. Dotknięcie klona cofa do początku sceny.<br><small>PC: WASD/strzałki · spacja = pułapka · P = pauza</small></p>
+<button id="go">start</button><div id="ver" style="position:absolute;bottom:14px;left:0;right:0;font-size:11px;color:#8f96a3">v0.4 · <a id="upd" href="#" style="color:#7fe3ff">sprawdź aktualizację</a></div></div>
+<div class="ov" id="pz" style="background:rgba(0,0,0,.2);justify-content:flex-end;padding-bottom:40px"><button id="stop">stop</button></div>
 <div class="ov" id="end"><h1 id="eT"></h1><p id="eS"></p><button id="again">jeszcze raz</button></div>
 </div>
 <script>
 "use strict";
-const W=360,H=760,JB={x:276,y:694},FB={x:84,y:694},PB={x:322,y:28},X0=23,Y0=89,X1=337,Y1=617,MC={x:180,y:353},PR=9,SPD=120,T=4,TR=15,SLOW=60,CHG=3,NEED=10,ONB=2;
+const W=360,H=760,JB={x:276,y:694},FB={x:84,y:694},PB={x:322,y:28},X0=23,Y0=89,X1=337,Y1=617,MC={x:180,y:353},PR=9,SPD=120,T=6,TR=15,SLOW=60,CHG=5,JR=56,NEED=10,ONB=2;
 const COLS=[[78,190,28,28],[254,190,28,28],[78,480,28,28],[254,480,28,28],[40,330,60,16],[260,330,60,16]];
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),box=document.getElementById('box');
 let sc=1;
@@ -45,8 +45,8 @@ function lp(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/sc
 cv.addEventListener('pointerdown',e=>{if(!run)return;const p=lp(e);
  if(dist(p,PB)<26){pause();return;}
  if(dist(p,FB)<60){trap();return;}
- if(joy.id===null&&dist(p,JB)<90){joy.id=e.pointerId;joy.o=JB;joy.k=p;cv.setPointerCapture(e.pointerId);}});
-cv.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)joy.k=lp(e);});
+ if(joy.id===null&&(dist(p,JB)<100||(p.y>640&&p.x>170))){joy.id=e.pointerId;joy.o=dist(p,JB)<JR?{x:JB.x,y:JB.y}:{x:p.x,y:p.y};joy.k=p;cv.setPointerCapture(e.pointerId);try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}});
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==joy.id)return;const k=lp(e),o=joy.o,dx=k.x-o.x,dy=k.y-o.y,l=Math.hypot(dx,dy);if(l>JR){o.x=k.x-dx/l*JR;o.y=k.y-dy/l*JR;}joy.k=k;});
 const up=e=>{if(e.pointerId===joy.id){joy.id=null;joy.o=joy.k=null;}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(!run||e.repeat)return;if(k===' '){e.preventDefault();trap();}if(k==='p'||k==='escape')pause();});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
@@ -56,7 +56,7 @@ function trap(){if(S.charge<1){say('STOPER się ładuje…','#8f96a3');return;}S
 // ---- symulacja 60 Hz ----
 function step(){const s=S;s.f++;clock++;
  let mx=0,my=0;
- if(joy.o){mx=joy.k.x-joy.o.x;my=joy.k.y-joy.o.y;if(Math.hypot(mx,my)<8)mx=my=0;}
+ if(joy.o){mx=joy.k.x-joy.o.x;my=joy.k.y-joy.o.y;if(Math.hypot(mx,my)<JR*.15)mx=my=0;}
  mx+=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);my+=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
  const l=Math.hypot(mx,my);if(l>0){const v=SPD/60*(s.slow>0?.45:1);mx=mx/l*v;my=my/l*v;s.dir={x:mx/v,y:my/v};s.a=Math.atan2(my,mx);s.w+=.32;
   if(!blocked(s.p.x+mx,s.p.y))s.p.x+=mx;if(!blocked(s.p.x,s.p.y+my))s.p.y+=my;}
@@ -132,11 +132,15 @@ function draw(){const s=S;ctx.fillStyle='#0d0f14';ctx.fillRect(0,0,W,H);
  ctx.fillStyle=s.charge>=1?'#7fe3ff':'#8f96a3';ctx.font='22px monospace';ctx.fillText('❄',FB.x,FB.y+8);ctx.font='9px monospace';ctx.fillText('STOPER',FB.x,FB.y+52);
  if(s.msg){ctx.font='15px monospace';ctx.fillStyle=s.msg.c;ctx.globalAlpha=Math.min(1,s.msg.l/20);ctx.fillText(s.msg.t,180,250);ctx.globalAlpha=1;}
  ctx.textAlign='left';
- {const o=JB,k=joy.k||JB;joy.o=joy.o;circ(o.x,o.y,42,'rgba(233,228,216,.06)','rgba(233,228,216,.3)',1.5);
-  const dx=k.x-o.x,dy=k.y-o.y,l=Math.hypot(dx,dy),m=Math.min(l,42)/(l||1);circ(o.x+dx*m,o.y+dy*m,16,'rgba(233,228,216,.4)');}}
+ {const o=joy.o||JB,k=joy.k||o;circ(o.x,o.y,JR,'rgba(233,228,216,.06)','rgba(233,228,216,.3)',1.5);
+  const dx=k.x-o.x,dy=k.y-o.y,l=Math.hypot(dx,dy),m=Math.min(l,JR)/(l||1);circ(o.x+dx*m,o.y+dy*m,24,'rgba(233,228,216,.4)');}}
 let acc=0,last=0;
 function loop(t){const dt=Math.min(.1,(t-last)/1000||0);last=t;if(run){acc+=dt;while(acc>=1/60&&run){step();acc-=1/60;}}draw();requestAnimationFrame(loop);}
 function start(){scene();tries=0;clock=0;run=true;acc=0;document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));}
-document.getElementById('go').onclick=start;document.getElementById('res').onclick=()=>{document.getElementById('pz').classList.remove('on');last=performance.now();acc=0;run=true;};document.getElementById('stop').onclick=()=>{document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));document.getElementById('menu').classList.add('on');scene();};document.getElementById('again').onclick=start;
+document.getElementById('go').onclick=start;document.getElementById('pz').onclick=e=>{if(e.target.id==='stop')return;document.getElementById('pz').classList.remove('on');last=performance.now();acc=0;run=true;};
+const VER='v0.4';document.getElementById('upd').onclick=async e=>{e.preventDefault();const a=e.target;a.textContent='sprawdzam…';
+ try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).version;
+  if(v!==VER){a.textContent='nowa wersja '+v+' – ładuję…';location.replace(location.pathname+'?v='+v);}else a.textContent='masz najnowszą';}
+ catch(_){a.textContent='brak połączenia';}};document.getElementById('stop').onclick=()=>{document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));document.getElementById('menu').classList.add('on');scene();};document.getElementById('again').onclick=start;
 scene();requestAnimationFrame(loop);
 </script></body></html>
